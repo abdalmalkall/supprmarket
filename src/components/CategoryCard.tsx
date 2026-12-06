@@ -6,13 +6,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Plus, Trash2 } from "lucide-react";
 
 interface Entry {
+  index: number;
   date: string;
   amount: number;
 }
 
 interface CategoryCardProps {
   title: string;
-  storageKey: string;
   entries: Entry[];
   onAdd: (amount: number) => void;
   onDelete: (index: number) => void;
@@ -22,15 +22,14 @@ interface CategoryCardProps {
 const CategoryCard = ({ title, entries, onAdd, onDelete, total }: CategoryCardProps) => {
   const [amount, setAmount] = useState("");
 
-  const handleAdd = () => {
-    const num = parseFloat(amount);
-    if (isNaN(num) || num <= 0) return;
-    onAdd(num);
-    setAmount("");
-  };
+  const numericAmount = Number(amount);
+  const validAmount = Number.isFinite(numericAmount) && numericAmount > 0;
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") handleAdd();
+  const handleAdd = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!validAmount) return;
+    onAdd(numericAmount);
+    setAmount("");
   };
 
   return (
@@ -39,22 +38,22 @@ const CategoryCard = ({ title, entries, onAdd, onDelete, total }: CategoryCardPr
         <CardTitle className="text-lg font-bold">{title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex gap-2">
+        <form className="flex items-center gap-2" onSubmit={handleAdd}>
           <Input
             type="number"
             placeholder="المبلغ"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            onKeyDown={handleKeyDown}
             className="text-right"
-            min="0"
-            step="0.01"
+            aria-label={`مبلغ ${title}`}
+            inputMode="decimal"
+            step="any"
           />
-          <Button onClick={handleAdd} size="sm" className="shrink-0 gap-1">
+          <Button type="submit" disabled={!validAmount} size="sm" className="shrink-0 gap-1">
             <Plus className="h-4 w-4" />
             إضافة
           </Button>
-        </div>
+        </form>
 
         {entries.length > 0 && (
           <div className="rounded-md border overflow-hidden">
@@ -67,14 +66,16 @@ const CategoryCard = ({ title, entries, onAdd, onDelete, total }: CategoryCardPr
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {entries.map((entry, i) => (
-                  <TableRow key={i}>
+                {entries.map((entry) => (
+                  <TableRow key={entry.index}>
                     <TableCell className="text-right text-sm">{entry.date}</TableCell>
                     <TableCell className="text-right text-sm font-medium">{entry.amount.toLocaleString("ar-EG")}</TableCell>
                     <TableCell>
                       <button
-                        onClick={() => onDelete(i)}
-                        className="text-muted-foreground hover:text-destructive transition-colors"
+                        type="button"
+                        aria-label={`حذف مبلغ ${entry.amount} من ${title}`}
+                        onClick={() => onDelete(entry.index)}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded text-muted-foreground hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

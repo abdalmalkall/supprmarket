@@ -1,47 +1,66 @@
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface Entry {
   date: string;
   amount: number;
 }
 
-function getToday(): string {
-  const d = new Date();
-  const dd = String(d.getDate()).padStart(2, "0");
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const yyyy = d.getFullYear();
-  return `${dd}/${mm}/${yyyy}`;
+function isEntry(value: unknown): value is Entry {
+  if (typeof value !== "object" || value === null) return false;
+  const entry = value as Partial<Entry>;
+  return typeof entry.date === "string" &&
+    typeof entry.amount === "number" &&
+    Number.isFinite(entry.amount);
 }
 
-export function useLocalEntries(key: string) {
-  const [entries, setEntries] = useState<Entry[]>(() => {
-    try {
-      const saved = localStorage.getItem(key);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+function readEntries(key: string) {
+  try {
+    const saved = localStorage.getItem(key);
+    const data: unknown = saved === null ? [] : JSON.parse(saved);
+    return {
+      entries: Array.isArray(data) ? data.filter(isEntry) : [],
+      failed: !Array.isArray(data),
+    };
+  } catch {
+    return { entries: [], failed: true };
+  }
+}
+
+export function useLocalEntries(key: string, date: string) {
+  const [initial] = useState(() => readEntries(key));
+  const [allEntries, setEntries] = useState(initial.entries);
+  const [storageFailed, setStorageFailed] = useState(initial.failed);
+  const savedEntries = useRef(initial.entries);
 
   useEffect(() => {
-    localStorage.setItem(key, JSON.stringify(entries));
-  }, [entries, key]);
+    if (savedEntries.current === allEntries) return;
 
-  const addEntry = (amount: number, date?: string) => {
-    setEntries((prev) => [...prev, { date: date ?? getToday(), amount }]);
+    try {
+      localStorage.setItem(key, JSON.stringify(allEntries));
+      savedEntries.current = allEntries;
+      setStorageFailed(false);
+    } catch {
+      setStorageFailed(true);
+    }
+  }, [allEntries, key]);
+
+  const entries = allEntries
+    .map((entry, index) => ({ ...entry, index }))
+    .filter((entry) => entry.date === date);
+
+  const addEntry = (amount: number) => {
+    if (!date || !Number.isFinite(amount) || amount <= 0) return;
+    setEntries((previous) => [...previous, { date, amount }]);
   };
 
   const deleteEntry = (index: number) => {
-    setEntries((prev) => prev.filter((_, i) => i !== index));
+    setEntries((previous) => previous.filter((_, entryIndex) => entryIndex !== index));
   };
 
-  const total = entries.reduce((sum, e) => sum + e.amount, 0);
+  const total = entries.reduce((sum, entry) => sum + entry.amount, 0);
 
-  const clearEntries = () => {
-    setEntries([]);
-  };
+  const totalForDate = (reportDate: string) =>
+    allEntries.reduce((sum, entry) => entry.date === reportDate ? sum + entry.amount : sum, 0);
 
-  return { entries, addEntry, deleteEntry, clearEntries, total };
+  return { entries, addEntry, deleteEntry, total, totalForDate, storageFailed };
 }
-
-export { getToday };
