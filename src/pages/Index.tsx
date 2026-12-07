@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { format, parseISO } from "date-fns";
+import { format, parseISO, subDays } from "date-fns";
 import { arSA } from "date-fns/locale";
 import { Send } from "lucide-react";
 import CategoryCard from "@/components/CategoryCard";
@@ -55,7 +55,7 @@ const Index = () => {
   const handleDateChange = (date: Date | undefined) => {
     if (!date) return;
 
-    const reportDate = format(date, "dd/MM/yyyy");
+    const reportDate = format(subDays(date, 1), "dd/MM/yyyy");
     const message = [
       reportDate,
       formatReportLine("مشتريات", purchases.totalForDate(reportDate)),
@@ -148,7 +148,7 @@ const Index = () => {
             <DrawerContent className="rounded-t-[28px] border-none bg-white px-3 pb-6">
               <DrawerHeader className="pb-2 text-center">
                 <DrawerTitle>اختيار التاريخ</DrawerTitle>
-                <DrawerDescription>اختر التاريخ لفتح التقرير في واتساب.</DrawerDescription>
+                <DrawerDescription>اختر التاريخ لفتح تقرير اليوم السابق في واتساب.</DrawerDescription>
               </DrawerHeader>
               <div className="mx-auto">{calendarNode}</div>
             </DrawerContent>
@@ -159,7 +159,7 @@ const Index = () => {
             <DialogContent className="w-[calc(100%_-_2rem)] max-w-md rounded-[28px] border-none bg-white p-4">
               <DialogHeader className="space-y-1 text-center sm:text-center">
                 <DialogTitle>اختيار التاريخ</DialogTitle>
-                <DialogDescription>اختر التاريخ لفتح التقرير في واتساب.</DialogDescription>
+                <DialogDescription>اختر التاريخ لفتح تقرير اليوم السابق في واتساب.</DialogDescription>
               </DialogHeader>
               <div className="mx-auto">{calendarNode}</div>
             </DialogContent>

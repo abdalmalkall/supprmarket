@@ -12,7 +12,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-it("retains entries on reload and reports and deletes entries for the selected date", () => {
+it("reports the previous day while retaining and deleting entries by the selected date", () => {
   const previousEntry = { date: "06/12/2026", amount: 25 };
   localStorage.setItem(storageKey, JSON.stringify([previousEntry]));
 
@@ -39,7 +39,7 @@ it("retains entries on reload and reports and deletes entries for the selected d
 
   page.unmount();
   render(<Index />);
-  selectDate("6");
+  selectDate("7");
   const href = openWhatsApp.mock.lastCall?.[0];
   if (typeof href !== "string") throw new Error("Expected a WhatsApp report URL");
   expect(new URL(href).searchParams.get("text")?.split("\n")).toEqual([
@@ -51,6 +51,7 @@ it("retains entries on reload and reports and deletes entries for the selected d
     "0".padEnd(24) + "مبيعات",
   ]);
 
+  selectDate("6");
   expect(screen.getByRole("button", { name: "حذف مبلغ 25 من نقدي" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "حذف مبلغ 15.125 من نقدي" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "حذف مبلغ 25 من نقدي" }));
@@ -71,7 +72,7 @@ it("opens the WhatsApp report from the mobile calendar", () => {
 
   expect(drawer).toHaveAttribute("data-state", "closed");
   expect(openWhatsApp).toHaveBeenCalledWith(
-    expect.stringContaining("text=07%2F12%2F2026"),
+    expect.stringContaining("text=06%2F12%2F2026"),
     "_blank",
     "noopener,noreferrer",
   );
