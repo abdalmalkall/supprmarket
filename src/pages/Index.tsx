@@ -45,11 +45,11 @@ const Index = () => {
   const sales = useLocalEntries("accounting_sales", displayDate);
 
   const categories = [
-    { label: "نقدي", ...cash },
     { label: "مشتريات", ...purchases },
+    { label: "نقدي", ...cash },
     { label: "رصيد", ...balance },
     { label: "دخان", ...tobacco },
-    { label: "المبيعات", ...sales },
+    { label: "مبيعات", ...sales },
   ];
 
   const handleDateChange = (date: Date | undefined) => {
@@ -58,8 +58,8 @@ const Index = () => {
     const reportDate = format(date, "dd/MM/yyyy");
     const message = [
       reportDate,
-      formatReportLine("نقدي", cash.totalForDate(reportDate)),
       formatReportLine("مشتريات", purchases.totalForDate(reportDate)),
+      formatReportLine("نقدي", cash.totalForDate(reportDate)),
       formatReportLine("رصيد", balance.totalForDate(reportDate)),
       formatReportLine("دخان", tobacco.totalForDate(reportDate)),
       formatReportLine("مبيعات", sales.totalForDate(reportDate), true),

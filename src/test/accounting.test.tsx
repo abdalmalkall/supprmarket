@@ -28,6 +28,8 @@ it("retains entries on reload and reports and deletes entries for the selected d
   };
 
   const page = render(<Index />);
+  expect(screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent))
+    .toEqual(["مشتريات", "نقدي", "رصيد", "دخان", "مبيعات"]);
   selectDate("7");
   const cashInput = screen.getByLabelText("مبلغ نقدي");
   fireEvent.change(cashInput, { target: { value: "15.125" } });
@@ -42,8 +44,8 @@ it("retains entries on reload and reports and deletes entries for the selected d
   if (typeof href !== "string") throw new Error("Expected a WhatsApp report URL");
   expect(new URL(href).searchParams.get("text")?.split("\n")).toEqual([
     "06/12/2026",
-    "نقدي".padEnd(24) + "25",
     "مشتريات".padEnd(24) + "0",
+    "نقدي".padEnd(24) + "25",
     "رصيد".padEnd(24) + "0",
     "دخان".padEnd(24) + "0",
     "0".padEnd(24) + "مبيعات",
