@@ -7,7 +7,7 @@ import { useLocalEntries } from "@/hooks/useLocalEntries";
 const WHATSAPP_NUMBER = "962788888781";
 
 function formatReportLine(label: string, amount: number, amountFirst = false) {
-  const amountText = amount.toLocaleString("en-US");
+  const amountText = amount.toLocaleString("en-US", { useGrouping: false });
   const [first, second] = amountFirst ? [amountText, label] : [label, amountText];
   return first.padEnd(Math.max(24, first.length + 1)) + second;
 }
@@ -33,11 +33,11 @@ const Index = () => {
     const reportDate = format(subDays(new Date(), 1), "dd/MM/yyyy");
     const message = [
       reportDate,
-      formatReportLine("مشتريات", purchases.totalForDate(reportDate)),
-      formatReportLine("نقدي", cash.totalForDate(reportDate)),
-      formatReportLine("رصيد", balance.totalForDate(reportDate)),
-      formatReportLine("دخان", tobacco.totalForDate(reportDate)),
-      formatReportLine("مبيعات", sales.totalForDate(reportDate), true),
+      formatReportLine("مشتريات", purchases.total),
+      formatReportLine("نقدي", cash.total),
+      formatReportLine("رصيد", balance.total),
+      formatReportLine("دخان", tobacco.total),
+      formatReportLine("مبيعات", sales.total, true),
     ].join("\n");
 
     const reportUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
@@ -56,6 +56,10 @@ const Index = () => {
             تعذّر الوصول إلى التخزين المحلي أو حفظ التغييرات. قد تفقد التغييرات عند إغلاق الصفحة.
           </p>
         )}
+
+        <p id="amount-save-hint" className="text-sm text-muted-foreground">
+          اكتب المبلغ واضغط خارج الخانة لحفظه تلقائيًا.
+        </p>
 
         {categories.map(({ label, entries, addEntry, deleteEntry, total }) => (
           <CategoryCard

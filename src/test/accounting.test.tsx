@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import Index from "@/pages/Index";
 
@@ -11,7 +11,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-it("reports yesterday automatically and keeps entries grouped by day", () => {
+it("sends the displayed amounts with yesterday’s date", () => {
   const previousEntry = { date: "06/12/2026", amount: 25 };
   localStorage.setItem(storageKey, JSON.stringify([previousEntry]));
 
@@ -23,10 +23,13 @@ it("reports yesterday automatically and keeps entries grouped by day", () => {
   expect(screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent))
     .toEqual(["مشتريات", "نقدي", "رصيد", "دخان", "مبيعات"]);
   const cashInput = screen.getByLabelText("مبلغ نقدي");
-  fireEvent.change(cashInput, { target: { value: "15.125" } });
-  fireEvent.submit(cashInput.closest("form")!);
-  const newEntry = { date: "07/12/2026", amount: 15.125 };
+  fireEvent.change(cashInput, { target: { value: "1234.125" } });
+  fireEvent.blur(cashInput);
+  const newEntry = { date: "07/12/2026", amount: 1234.125 };
   expect(JSON.parse(localStorage.getItem(storageKey)!)).toEqual([previousEntry, newEntry]);
+  expect(cashInput).toHaveValue(null);
+  expect(screen.getAllByText("١٢٣٤٫١٢٥")).toHaveLength(2);
+  expect(screen.queryByRole("button", { name: "إضافة" })).not.toBeInTheDocument();
 
   page.unmount();
   render(<Index />);
@@ -37,14 +40,14 @@ it("reports yesterday automatically and keeps entries grouped by day", () => {
   expect(new URL(href).searchParams.get("text")?.split("\n")).toEqual([
     "06/12/2026",
     "مشتريات".padEnd(24) + "0",
-    "نقدي".padEnd(24) + "25",
+    "نقدي".padEnd(24) + "1234.125",
     "رصيد".padEnd(24) + "0",
     "دخان".padEnd(24) + "0",
     "0".padEnd(24) + "مبيعات",
   ]);
 
   expect(screen.queryByRole("button", { name: "حذف مبلغ 25 من نقدي" })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "حذف مبلغ 15.125 من نقدي" }));
+  fireEvent.click(screen.getByRole("button", { name: "حذف مبلغ 1234.125 من نقدي" }));
   expect(JSON.parse(localStorage.getItem(storageKey)!)).toEqual([previousEntry]);
 });
 
@@ -78,7 +81,8 @@ it("shows a warning when a change cannot be saved", () => {
   render(<Index />);
   const cashInput = screen.getByLabelText("مبلغ نقدي");
   fireEvent.change(cashInput, { target: { value: "18" } });
-  fireEvent.submit(cashInput.closest("form")!);
+  act(() => cashInput.focus());
+  fireEvent.keyDown(cashInput, { key: "Enter" });
   expect(screen.getByRole("alert")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "حذف مبلغ 18 من نقدي" })).toBeInTheDocument();
 });

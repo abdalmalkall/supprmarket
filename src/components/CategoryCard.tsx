@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 
 interface Entry {
   index: number;
@@ -22,12 +21,10 @@ interface CategoryCardProps {
 const CategoryCard = ({ title, entries, onAdd, onDelete, total }: CategoryCardProps) => {
   const [amount, setAmount] = useState("");
 
-  const numericAmount = Number(amount);
-  const validAmount = Number.isFinite(numericAmount) && numericAmount > 0;
+  const saveAmount = () => {
+    const numericAmount = Number(amount);
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) return;
 
-  const handleAdd = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!validAmount) return;
     onAdd(numericAmount);
     setAmount("");
   };
@@ -38,22 +35,22 @@ const CategoryCard = ({ title, entries, onAdd, onDelete, total }: CategoryCardPr
         <CardTitle className="text-lg font-bold">{title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <form className="flex items-center gap-2" onSubmit={handleAdd}>
-          <Input
-            type="number"
-            placeholder="المبلغ"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="text-right"
-            aria-label={`مبلغ ${title}`}
-            inputMode="decimal"
-            step="any"
-          />
-          <Button type="submit" disabled={!validAmount} size="sm" className="shrink-0 gap-1">
-            <Plus className="h-4 w-4" />
-            إضافة
-          </Button>
-        </form>
+        <Input
+          type="number"
+          placeholder="المبلغ"
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
+          onBlur={saveAmount}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.currentTarget.blur();
+          }}
+          className="text-right"
+          aria-label={`مبلغ ${title}`}
+          aria-describedby="amount-save-hint"
+          inputMode="decimal"
+          enterKeyHint="done"
+          step="any"
+        />
 
         {entries.length > 0 && (
           <div className="rounded-md border overflow-hidden">
@@ -69,7 +66,7 @@ const CategoryCard = ({ title, entries, onAdd, onDelete, total }: CategoryCardPr
                 {entries.map((entry) => (
                   <TableRow key={entry.index}>
                     <TableCell className="text-right text-sm">{entry.date}</TableCell>
-                    <TableCell className="text-right text-sm font-medium">{entry.amount.toLocaleString("ar-EG")}</TableCell>
+                    <TableCell className="text-right text-sm font-medium">{entry.amount.toLocaleString("ar-EG", { useGrouping: false })}</TableCell>
                     <TableCell>
                       <button
                         type="button"
@@ -89,7 +86,7 @@ const CategoryCard = ({ title, entries, onAdd, onDelete, total }: CategoryCardPr
 
         <div className="flex justify-between items-center pt-2 border-t">
           <span className="text-sm font-semibold">الإجمالي:</span>
-          <span className="text-lg font-bold">{total.toLocaleString("ar-EG")}</span>
+          <span className="text-lg font-bold">{total.toLocaleString("ar-EG", { useGrouping: false })}</span>
         </div>
       </CardContent>
     </Card>

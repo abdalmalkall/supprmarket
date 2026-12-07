@@ -59,8 +59,5 @@ export function useLocalEntries(key: string, date: string) {
 
   const total = entries.reduce((sum, entry) => sum + entry.amount, 0);
 
-  const totalForDate = (reportDate: string) =>
-    allEntries.reduce((sum, entry) => entry.date === reportDate ? sum + entry.amount : sum, 0);
-
-  return { entries, addEntry, deleteEntry, total, totalForDate, storageFailed };
+  return { entries, addEntry, deleteEntry, total, storageFailed };
 }
